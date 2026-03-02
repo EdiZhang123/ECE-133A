@@ -1,0 +1,57 @@
+using Plots
+
+# Generate n points for the interval [-1, 1]
+function generate_data(n)
+    t = cos.((0:n-1) .* pi / (n - 1))
+    y = 1 ./ (1 .+ 25 .* t .^ 2)
+    return t, y
+end
+
+# Construct Vandermonde matrix function
+function vander(t::Vector)
+    n = length(t)
+    V = zeros(Float64, n, n)  # Initialize an n x n matrix
+
+    for i in 1:n, j in 1:n
+        V[i, j] = t[i]^(j - 1)  # Fill with powers of t
+    end
+    return V
+end
+
+
+# Solve for the polynomial coefficients
+function interpolate_polynomial(t, y)
+    A = vander(t)  # Construct the coefficient matrix
+    x = A \ y  # Solve the linear system
+    return x
+end
+
+# Evaluate the polynomial given the coefficients
+function evaluate_polynomial(x, t)
+    n = length(x)
+    return sum(x[i] .* t .^ (i - 1) for i in 1:n)
+end
+
+# Plot the function and the interpolating polynomials
+function plot_interpolations()
+    ts_fine = range(-1, 1; length=500) |> collect  # Dense grid for smooth plotting
+
+    # Plot the original function f(t)
+    f(t) = 1 ./ (1 .+ 25 .* t .^ 2)
+    plot(ts_fine, f.(ts_fine), label="f(t) = 1 / (1 + 25t^2)", lw=2, color="black")
+
+    # Plot interpolating polynomials for n = 6, 11, 16
+    for n in [6, 11, 16, 21]
+        t, y = generate_data(n)  # Generate interpolation points
+        x = interpolate_polynomial(t, y)  # Find coefficients
+        p_vals = evaluate_polynomial(x, ts_fine)  # Evaluate on dense grid
+        plot!(ts_fine, p_vals, label="n = $n", lw=2)
+    end
+
+    xlabel!("t")
+    ylabel!("y")
+    title!("Interpolating Polynomials vs Original Function")
+end
+
+# Call the plotting function
+plot_interpolations()

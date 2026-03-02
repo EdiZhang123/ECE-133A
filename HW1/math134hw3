@@ -1,0 +1,51 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+# Define the differential equation: dx/dt = x - x^3
+def dxdt(t, x):
+    return x - x**3
+
+# Exact solution using solve_ivp from scipy
+t_exact = np.linspace(0, 2, 500)  # Fine time grid for the exact solution
+sol = solve_ivp(dxdt, [0, 2], [2], t_eval=t_exact)
+
+# Euler method function
+def euler_method(f, x0, t0, tf, dt):
+    t_values = np.arange(t0, tf + dt, dt)  # Time grid with step size dt
+    x_values = np.zeros_like(t_values)     # Array to store x values
+    x_values[0] = x0  # Initial condition
+
+    # Iteratively apply Euler's method
+    for i in range(1, len(t_values)):
+        x_values[i] = x_values[i-1] + dt * f(t_values[i-1], x_values[i-1])
+    
+    return t_values, x_values
+
+# Initial conditions and parameters
+x0 = 2  # Initial value x(0) = 2
+t0, tf = 0, 2  # Time interval
+
+# Perform Euler's method with different step sizes
+dt_values = [0.5, 0.25, 0.1]
+solutions = [euler_method(dxdt, x0, t0, tf, dt) for dt in dt_values]
+
+# Plotting the results
+plt.figure(figsize=(10, 6))
+
+# Plot exact solution
+plt.plot(t_exact, sol.y[0], label='Exact solution', color='black', linewidth=2)
+
+# Plot Euler approximations for different step sizes
+for dt, (t_values, x_values) in zip(dt_values, solutions):
+    plt.plot(t_values, x_values, label=f'Euler (dt = {dt})', marker='o')
+
+# Customize plot
+plt.title("Euler Method vs Exact Solution")
+plt.xlabel("t")
+plt.ylabel("x(t)")
+plt.legend()
+plt.grid(True)
+
+# Show the plot
+plt.show()

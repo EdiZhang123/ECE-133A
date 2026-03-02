@@ -1,0 +1,30 @@
+using MAT, FFTW, ImageView
+
+f = matopen("deblur.mat")
+Y = read(f, "Y")  # Blurred image
+B = read(f, "B")  # Blurring matrix
+close(f)
+
+function deblur(Y, B, l)
+    # Compute the Fourier transforms of Y and B
+    F_Y = fft(Y)
+    F_B = fft(B)
+
+    F_B_H_B = F_B .* conj(F_B)
+    F_B_H_Y = F_B .* conj(F_Y)
+
+    reg = l * ones(size(F_B_H_B))
+
+    F_X = F_B_H_Y ./ (F_B_H_B + reg)  # Element-wise division
+    X = ifft(F_X)
+
+    return X
+end
+
+lambdas = [1e-1]
+#, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1]
+
+for l in lambdas
+    X = deblur(Y, B, l)
+    imshow(real(X))  # Display real part of the deblurred image
+end
